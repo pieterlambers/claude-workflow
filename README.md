@@ -38,7 +38,7 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 5. Evening: "status?". If it says context is large: `/clear`, then `/pickup ...` tomorrow.
 
 ## Install (plugin)
-This repo is both the plugin `coordinator` and a marketplace `claude-workflow`. Local install: in `~/.claude/settings.json` add
-`extraKnownMarketplaces.claude-workflow = {"source": {"source": "directory", "path": "<clone path>"}}` and
-`enabledPlugins["coordinator@claude-workflow"] = true`, then start a new session. Edits in the clone are live after a restart.
-For a team: `/plugin marketplace add pieterlambers/claude-workflow`, then `/plugin install coordinator@claude-workflow`.
+This repo is both the plugin `coordinator` and a marketplace `claude-workflow`.
+- Local: `claude plugin marketplace add ~/repos/claude-workflow`, then `claude plugin install coordinator@claude-workflow --scope user`. Start a new session.
+- Team: `claude plugin marketplace add pieterlambers/claude-workflow`, then the same install.
+- **After editing**: the install is a copy (`~/.claude/plugins/cache/...`). Bump `version` in `.claude-plugin/plugin.json`, then `claude plugin marketplace update claude-workflow` and `claude plugin update coordinator@claude-workflow`, and start a new session.
