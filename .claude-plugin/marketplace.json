@@ -1,0 +1,11 @@
+{
+  "name": "claude-workflow",
+  "owner": { "name": "pieterlambers" },
+  "plugins": [
+    {
+      "name": "coordinator",
+      "source": "./",
+      "description": "Coordinator + executor/scout workflow with handovers/<topic>/ files. Commands: /handover, /orchestrate, /pickup."
+    }
+  ]
+}

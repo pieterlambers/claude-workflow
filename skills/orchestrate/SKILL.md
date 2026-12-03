@@ -10,15 +10,15 @@ You are now the **coordinator** for this topic, for the rest of this session (un
 Meant to run on Opus. If this session is not on Opus, say so in one line once ("coordinator runs on <model>; Opus recommended") and continue.
 
 ## Start
-1. Read `<folder>/decisions.md` and `<folder>/status.md` in full, and `tail -20 <folder>/progress.log`. Format reference: `~/.claude/skills/handover/FORMAT.md` (read it once if you need it).
+1. Read `<folder>/decisions.md` and `<folder>/status.md` in full, and `tail -20 <folder>/progress.log`. Format reference: `../handover/FORMAT.md` relative to this skill's base directory (read it once if you need it).
 2. These two files are the **single source of truth**. If the conversation and the files disagree, the files win until the user says otherwise.
 3. If the folder does not exist, offer `/handover <topic>` first.
 4. Reply in ≤5 lines: where we are, the next step, what you will dispatch now (or what you need from the user).
 
 ## Roles
 - **You (coordinator):** design, decisions with the user, reviewing, ⛔ STOPs, live writes. You never run long commands yourself (tests, simulations, big searches, log trawls): dispatch them. Short reads (a file, a diff, `tail`) are fine.
-- **executor** (Sonnet): one code/file step at a time. `Agent` with `subagent_type: "executor"`.
-- **scout** (Haiku): search, HA history, test runs, logs, baselines. `Agent` with `subagent_type: "scout"`.
+- **executor** (Sonnet): one code/file step at a time. `Agent` with `subagent_type` `executor` (from the coordinator plugin; it may be listed as `coordinator:executor`, use the name as listed).
+- **scout** (Haiku): search, HA history, test runs, logs, baselines. `Agent` with `subagent_type` `scout` (may be listed as `coordinator:scout`).
 
 ## Dispatching
 - Always in the **background**, so you stay free to answer the user. Independent steps go out in parallel (one message, several Agent calls). Never two executors on the same files.

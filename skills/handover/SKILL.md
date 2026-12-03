@@ -6,7 +6,7 @@ argument-hint: <topic> [existing-handover.md]
 
 # /handover <topic> [existing-file]
 
-Read the format first: `~/.claude/skills/handover/FORMAT.md`. Follow it exactly.
+Read the format first: `FORMAT.md` in this skill's base directory. Follow it exactly.
 
 1. **Where.** Folder = `<project root>/handovers/<topic>/`. The project root is the current working directory, unless the user named another. If the folder already exists, do not overwrite: read it and update it per the update rule instead, and tell the user.
 2. **Source.**

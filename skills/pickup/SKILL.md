@@ -14,4 +14,4 @@ argument-hint: <topic folder, e.g. handovers/marstek-winterbuffer>
    3. Current / next step and its "Done when".
    4. Open questions or the ⛔ STOP we are waiting at.
    5. Live state (what is deployed, what is monitored).
-4. Then continue as **/orchestrate** for this folder: read and follow `~/.claude/skills/orchestrate/SKILL.md` (skip its "Start" summary; you just gave it). If the next step needs no user input, dispatch it now.
+4. Then continue as **/orchestrate** for this folder: read and follow `../orchestrate/SKILL.md` relative to this skill's base directory (skip its "Start" summary; you just gave it). If the next step needs no user input, dispatch it now.
