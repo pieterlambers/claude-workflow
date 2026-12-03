@@ -1,0 +1,38 @@
+# Coordinator workflow
+
+One long session on **Opus** is the coordinator. It owns the design with you. Cheap agents do the work in the background, and the handover files stay current automatically.
+
+## Commands
+| Command | What it does |
+|---|---|
+| `/handover <topic> [file.md]` | Creates `handovers/<topic>/` (decisions.md, status.md, progress.log) from this conversation, or converts an old single handover file into it. The original file is left alone. |
+| `/orchestrate <folder>` | Makes this session the coordinator: it reads the two files, sends steps to agents in the background, reviews their reports, decides design with you, handles ⛔ STOPs and does live writes after your yes. |
+| `/pickup <folder>` | Resumes after `/clear` or in a new session: a 5-line summary, then it continues as /orchestrate. |
+| `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
+
+## Agents (they live in `~/.claude/agents/`)
+- **executor** (Sonnet): does exactly one step and runs its "Done when" check. It may fix implementation bugs itself (at most 2 tries). It never touches HA, the battery or git push. It ends with **DONE**, **BLOCKED** or **DESIGN QUESTION**.
+- **scout** (Haiku): read-only. It searches, reads HA history and runs tests, and reports only failures, numbers and file:line hits. It marks each failure *pre-existing* or *new* against a baseline.
+- Both append to `progress.log` only. Neither ever edits decisions.md or status.md.
+
+## The rule: implementation vs design
+- **Implementation** (the executor fixes it): bugs, races, queues, test code, paths.
+- **Design** (the coordinator decides it with you, and it gets a D<n> entry): anything that changes behaviour, thresholds, margins, timing or trade-offs. When unsure, it's design.
+
+## Files (`<project>/handovers/<topic>/`; full spec in `~/.claude/skills/handover/FORMAT.md`)
+- **decisions.md** is append-only. It holds the goal and design intent, the rules (R1: no live writes without your yes), the measured facts, then entries `D<n> — title (date, decided by)` with Decision / Why / Rejected. A reversed decision is marked "(replaced by D<m>)" and never deleted.
+- **status.md** is rewritten after each change and is at most ~1 screen. It holds a resume line, where we are, the steps (✅ 🔄 ⏳ ❌) with "Done when" and ⛔ STOP, open questions, test results, and the live state (deployed, backups, monitoring).
+- **progress.log** is append-only, one line per event: `HH:MM executor step 4: 123 passed, 2 failed`.
+- The coordinator also records casual decisions ("ok do 55%"). A turn that changed the state ends with `status.md updated` / `decision D<n> added`.
+
+## When to use what
+- **Keep going in the same session** for anything about the topic: questions, decisions, "status?", new steps.
+- **`/clear` + `/pickup <folder>`** when the coordinator says context is ~150k, or when you switch to another topic in the same project. Nothing is lost: the files are the memory.
+- **A plain new chat** for unrelated side questions (a translation, a quick fact) and for unrelated projects. Don't fork.
+
+## A typical day
+1. Morning: `/pickup handovers/marstek-winterbuffer`. You get 5 lines: what was done, the next step, what's waiting on you.
+2. The coordinator sends step 4 to the executor and has the scout check yesterday's HA history. Meanwhile you ask questions, and it answers.
+3. The executor reports a DESIGN QUESTION (the hysteresis is too tight). The coordinator gives you options A/B with their impact, you say "take B, +3%", and D8 is added.
+4. ⛔ STOP before the deploy: the coordinator reviews the full diff against decisions.md and shows a summary. You say "deploy". It makes a backup and deploys, and status.md shows the live state.
+5. Evening: "status?". If it says context is large: `/clear`, then `/pickup ...` tomorrow.
