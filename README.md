@@ -51,4 +51,6 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 This repo is both the plugin `coordinator` and a marketplace `claude-workflow`.
 - Local: `claude plugin marketplace add ~/repos/claude-workflow`, then `claude plugin install coordinator@claude-workflow --scope user`. Start a new session.
 - Team: `claude plugin marketplace add pieterlambers/claude-workflow`, then the same install.
-- **After editing**: the install is a copy (`~/.claude/plugins/cache/...`). Bump `version` in `.claude-plugin/plugin.json`, then `claude plugin marketplace update claude-workflow` and `claude plugin update coordinator@claude-workflow`, and start a new session.
+- **After editing, local install**: the plugin is read straight from this folder (a `directory` marketplace), so there is no copy to update. Edits take effect at the next session start or after `/reload-plugins`. No version bump or update command is needed; `claude plugin update` just says "nothing to update".
+- **After editing, team install** (from GitHub): that install is a copy. Bump `version` in `.claude-plugin/plugin.json` and push. Each user then runs `claude plugin marketplace update claude-workflow` and `claude plugin update coordinator@claude-workflow`, and starts a new session.
+- **`claude: command not found`**: the desktop app does not put the CLI on your PATH. Install the Claude Code CLI, or alias the binary bundled with the app.
