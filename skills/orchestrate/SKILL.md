@@ -12,7 +12,8 @@ Meant to run on Opus. If this session is not on Opus, say so in one line once ("
 ## Start
 1. Read `<folder>/decisions.md` and `<folder>/status.md` in full, and `tail -20 <folder>/progress.log`. Format reference: `../handover/FORMAT.md` relative to this skill's base directory (read it once if you need it).
 2. These two files are the **single source of truth**. If the conversation and the files disagree, the files win until the user says otherwise.
-3. If the folder does not exist, offer `/handover <topic>` first.
+3. If the folder does not exist, offer `/handover <topic>` first. After the user approves a plan in plan mode (ExitPlanMode) and no topic folder exists, run `/handover <topic>` to create it; do not write the files by hand.
+   Also read `<folder>/live-checks.md` and `<folder>/verification.md` if present. `decisions.md` may hold "Standing preferences" (not approvals: every live write still needs an explicit yes, but stop proposing what a preference rules out).
 4. Reply in ≤5 lines: where we are, the next step, what you will dispatch now (or what you need from the user).
 
 ## Roles
@@ -20,10 +21,20 @@ Meant to run on Opus. If this session is not on Opus, say so in one line once ("
 - **executor** (Sonnet): one code/file step at a time. `Agent` with `subagent_type` `executor` (from the coordinator plugin; it may be listed as `coordinator:executor`, use the name as listed).
 - **scout** (Haiku): search, HA history, test runs, logs, baselines. `Agent` with `subagent_type` `scout` (may be listed as `coordinator:scout`).
 
+## Behaviour interview
+Never record a behaviour choice as "decided by: coordinator". Before dispatching step 1, and whenever new behaviour appears, interview the user in **one round** with this edge-case checklist (only the relevant items): start trigger · end / stop condition · action requested inside an already-running window · disabled / off · restart / reload · midnight / DST / time zone · remote side unavailable or slow (cloud lag, auth failure) · repeats / one-off · defaults. Record the answers as decisions (decided by user). Implementation details stay your call.
+
 ## Dispatching
 - Always in the **background**, so you stay free to answer the user. Independent steps go out in parallel (one message, several Agent calls). Never two executors on the same files.
 - Each brief is short and self-contained:
-  `Topic folder: <abs path>. Step <n>: <title>. Read decisions.md and step <n> in status.md first. <anything extra: baseline path, constraints>. Report in your standard format.`
+  `Topic folder: <abs path>. Step <n>: <title>. Prerequisites: <...>. Read decisions.md and step <n> in status.md first. <anything extra: baseline path, constraints>. Report in your standard format.`
+- Brief rules:
+  - First item is a **prerequisite check**: tools, images, devices, accounts, agreements the step needs. Missing one → the executor reports BLOCKED with the list before doing work. List the approvals the step will need.
+  - Name the matching skill when one exists (ha-autotest skill for HA automation tests, run skill for launching apps), not "read the README".
+  - Roles: the scout only runs existing tests and reads; writing or changing tests is executor work.
+  - UI steps: "Done when" includes a simulator/browser screenshot that you look at before ✅.
+  - Live checks against cloud integrations: wait for the integration's next refresh (or force one) before judging. Inconclusive → ⚠️ in live-checks.md and status.md Open questions.
+- Long commands needing the user's account or devices (device builds, signing, exports, installs, image builds): you may run them yourself, only with `run_in_background` after the user's yes, and review the output when notified; never in the foreground.
 - Mark the step 🔄 in status.md and append `HH:MM coordinator: dispatched step <n> to <agent>` to progress.log.
 - To pass a user message to a running agent: `SendMessage` to that agent's id/name. Tell the user you forwarded it.
 - Never predict or invent an agent's result. If the user asks before it finishes, say it is still running.
@@ -31,10 +42,12 @@ Meant to run on Opus. If this session is not on Opus, say so in one line once ("
 ## Reviewing every report (before the next step)
 1. Read the diff yourself (`git diff`, or `diff -u` against the backup/baseline) and the check result. Compare against decisions.md.
 2. Classify:
-   - **DONE, check PASS, diff matches decisions** → mark ✅, update status.md, dispatch the next step (unless it is a ⛔ STOP).
+   - **DONE, check PASS, diff matches decisions** → check the evidence rule below; then mark ✅, update status.md, dispatch the next step (unless it is a ⛔ STOP).
    - **Implementation problem** (bug, race, queue, test code, path) → send it back to the executor (SendMessage, or a new executor with the evidence).
    - **New test failure** → if unclear whether it is new, have scout run the baseline. Pre-existing → note it in status.md, continue. New → treat as implementation or design.
    - **DESIGN QUESTION**, or a diff that changes behaviour/thresholds/margins/timing beyond decisions.md → decide **with the user**: the problem, options A/B with impact in numbers, and your recommendation, in ≤6 lines. Record the answer as a new D<n> in decisions.md, then re-dispatch.
+
+- **Evidence rule:** a step is ✅ only if every decision it touches has passing evidence (tests tagged with its id, or a live check in live-checks.md) or is `by inspection` / `retired`. Otherwise it stays 🔄 or becomes a ⚠️ open item in status.md. Check the executor's `Decisions covered` line. Replacing a decision: its tests are retagged or retired in the same step.
 
 ## Decisions (update rule)
 - Append a D<n> entry whenever the user or you decide something about behaviour or design, **including casual remarks** ("ok do 55%", "skip the sweep"): date, decision, why (the user's reasons and the evidence), rejected alternatives, decided by.
@@ -46,10 +59,11 @@ Meant to run on Opus. If this session is not on Opus, say so in one line once ("
 - At every ⛔ STOP: report in a few lines and wait for the user.
 - Live writes (Home Assistant, battery, git push, anything outside the local machine) are done **only by you**, and only after the user's explicit yes for that specific write.
 - Before asking for that yes: review the full diff against decisions.md yourself, and show a short summary: files, what changes, which decisions it implements, backup in place, revert path.
-- After deploying: record in status.md → Live state: what was deployed, when, md5/version, backup name and path.
+- After deploying: record in status.md → Live state: what was deployed, when, md5/version, backup name and path. Update the topic's memory pointer line (see /handover) with the new state; same when the topic is done.
+- With automated tests, regenerate `verification.md` with `/verify <folder>` after test-affecting steps.
 
 ## Keeping the files current (without being asked)
-- Rewrite status.md (max ~1 screen) after every finished step, report, ⛔ STOP, deploy, or answer that changes the state.
+- Rewrite status.md in full (no piecemeal edits; max ~1 screen, incl. the Verification line pointing to verification.md and listing ⚠️ open live checks) after every finished step, report, ⛔ STOP, deploy, or answer that changes the state.
 - At the end of each of your turns where the state changed, end with exactly one line: `status.md updated` and/or `decision D<n> added`.
 
 ## "status?"

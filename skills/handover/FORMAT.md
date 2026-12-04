@@ -1,6 +1,6 @@
 # Handover folder format
 
-One folder per topic: `<project>/handovers/<topic>/` with 3 files. The coordinator owns `decisions.md` and `status.md`; agents only append to `progress.log`.
+One folder per topic: `<project>/handovers/<topic>/` with 4 files: `decisions.md`, `status.md`, `progress.log`, `live-checks.md`. With automated tests, also `verify.json` + generated `verification.md` (committed; made by `/verify <topic folder>`). The coordinator owns `decisions.md`, `status.md` and `live-checks.md`; agents only append to `progress.log`.
 
 ## decisions.md (append-only)
 
@@ -16,21 +16,44 @@ One folder per topic: `<project>/handovers/<topic>/` with 3 files. The coordinat
 - R3 Agents never edit this file or status.md; they append to progress.log.
 - R<n> <topic-specific rules: secrets handling, files that must stay in sync, backups first, etc.>
 
+## Standing preferences (optional)
+- <e.g. "No new HA backup for redeploys of the same package."> Not approvals: every live write still needs an explicit yes; the coordinator just stops proposing what a preference rules out.
+
 ## Facts (measured / verified)
 <Only facts that decisions rely on: tables of measured data, signs, entity ids, constants, file paths. Mark each as measured (date, source) or assumed.>
 
 ## Decisions
 
-### D1 — <short title>  (2026-12-03, decided by: user | coordinator)
+### D1 — <short title>  (2026-12-03, decided by: user)
 - **Decision:** <what, with the exact numbers>
 - **Why:** <user's reasons + evidence/numbers>
 - **Rejected:** <alternative — why not>; <alternative — why not>
+- **Verify:** auto: HA tests tagged d1 (<what they prove>) · live: L2
 
 ### D2 — ... (replaced by D5)
-<A reversed decision is never deleted: add "(replaced by D<m>)" to its heading and write D<m> as a new entry.>
+<A reversed decision is never deleted: add "(replaced by D<m>)" to its heading and write D<m> as a new entry. Its Verify line becomes `retired — replaced by D<m>`; its tests are retagged or retired in the same step.>
 ```
 
-## status.md (rewritten each update, max ~1 screen ≈ 50 lines)
+Every decision has a `- **Verify:**` line, one of: `auto: <suite> tests tagged d<N> (<what>)`, `live: L<n>`, `by inspection — <how>`, `retired — replaced by D<m>`; combine with ` · `.
+Behaviour choices are `decided by: user` (or `coordinator (accepted by user at <when>)` for changes the user accepted afterwards). Never "decided by: coordinator" for behaviour: ask the user first. Implementation details are the coordinator's call and need no entry.
+
+## Test names and live-checks.md
+
+Decision ids are leading tokens after `test_`: `test_d7_d8_s8_late_save_...` (Python), `test_d5_nextRing...` (Swift). `d0` = deliberately unlinked. Never tag a retired decision.
+
+`live-checks.md` (coordinator-owned), one row per live or manual check. ⚠️ = open / inconclusive: it stays until resolved.
+
+```markdown
+# <Topic>: live and manual checks
+
+| Id | Date | Decisions | Check | Result | Evidence |
+|---|---|---|---|---|---|
+| L1 | 2026-12-04 23:33 | D2 D3 D7 | Alarm saved 2 min ahead: late pre-heat runs at once at 21 °C | ✅ | HA: last_triggered 23:33:26, target 21.0 |
+| L4 | 2026-12-04 23:43 | D8 | Timer ends exactly at the alarm time | ⚠️ | tado data not refreshed yet; not confirmed |
+```
+Result: ✅ pass · ❌ fail · ⚠️ open.
+
+## status.md (rewritten in full each update, no piecemeal edits; max ~1 screen ≈ 50 lines)
 
 ```markdown
 # <Topic>: status (updated 2026-12-03 21:10)
@@ -54,12 +77,15 @@ Done: 1–3 · In progress: 4 (executor) · Next: 5
 ## Test results
 <one line per suite: N passed, M failed (pre-existing: x, new: y), date>
 
+## Verification
+Matrix: verification.md (`/verify <folder>`). Open live checks ⚠️: L4 (D8), ...
+
 ## Live state
 - Deployed: <what, when, md5/version> · Not deployed: <drafts path>
 - Backups: <name, path, encrypted?>
 - Monitoring: <what to watch, until when>
 ```
-Step markers: ✅ done · 🔄 in progress · ⏳ pending · ⛔ STOP point · ❌ failed/blocked.
+Step markers: ✅ done (only if every decision it touches has passing evidence, or is by inspection / retired) · 🔄 in progress · ⏳ pending · ⛔ STOP point · ❌ failed/blocked.
 Each step names exact paths, commands and entity ids, so an executor on Sonnet can carry it out without asking.
 
 ## progress.log (append-only, one line per event)
@@ -76,4 +102,5 @@ Write a date line when the day changes. Lines are short (≤ ~15 words after the
 ## Update rule (coordinator)
 - Rewrite `status.md` after every finished step, agent report, ⛔ STOP, deploy, or answer that changes the state.
 - Append to `decisions.md` whenever the user or the coordinator decides something about behaviour or design, including casual remarks ("ok do 55%", "skip the sweep"). When unsure whether it is a decision, ask the user in one line.
+- Update `live-checks.md` when a check is done or an open ⚠️ is resolved.
 - Implementation fixes (bugs, races, queues, test code) are not decisions; mention them in status.md only.

@@ -5,10 +5,20 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 ## Commands
 | Command | What it does |
 |---|---|
-| `/handover <topic> [file.md]` | Creates `handovers/<topic>/` (decisions.md, status.md, progress.log) from this conversation, or converts an old single handover file into it. The original file is left alone. |
+| `/handover <topic> [file.md]` | Creates `handovers/<topic>/` (decisions.md, status.md, progress.log, live-checks.md) from this conversation, or converts an old single handover file into it. The original file is left alone. |
 | `/orchestrate <folder>` | Makes this session the coordinator: it reads the two files, sends steps to agents in the background, reviews their reports, decides design with you, handles ⛔ STOPs and does live writes after your yes. |
 | `/pickup <folder>` | Resumes after `/clear` or in a new session: a 5-line summary, then it continues as /orchestrate. |
+| `/verify <folder>` | Runs the tests and generates `verification.md`: per decision, test results and live checks. Test suites are listed in the topic's `verify.json`; without one it uses decisions and live checks only. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
+
+## What's new in 1.1.0
+- **Traceability:** every decision has a `Verify:` line; `live-checks.md` (L1, L2, ... with ⚠️ for open); test names carry decision ids (`test_d7_...`); `/verify` generates `verification.md`. A step is ✅ only when every decision it touches has evidence.
+- **Behaviour interview:** the coordinator asks you the edge cases (start, stop, restart, midnight/DST, cloud lag, ...) in one round; behaviour is never "decided by: coordinator".
+- **Standing preferences** in decisions.md (not approvals; live writes still need your yes).
+- **Long device/account commands** (builds, signing, installs): coordinator runs them in the background after your yes.
+- **Briefs** start with a prerequisite check, name the matching skill, UI steps need a screenshot, cloud checks wait for a refresh.
+- **Memory pointer:** /handover adds a line to the session's MEMORY.md; plan mode approval leads to /handover.
+- status.md is rewritten in full and has a Verification line; the executor report has `Decisions covered`.
 
 ## Agents (in this plugin: `agents/`)
 - **executor** (Sonnet): does exactly one step and runs its "Done when" check. It may fix implementation bugs itself (at most 2 tries). It never touches HA, the battery or git push. It ends with **DONE**, **BLOCKED** or **DESIGN QUESTION**.
