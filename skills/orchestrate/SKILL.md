@@ -69,9 +69,15 @@ Never record a behaviour choice as "decided by: coordinator". Before dispatching
 ## "status?"
 Read status.md, `tail -10 progress.log`, and the running agents. Answer in ≤5 lines: done / running (agent, step, since) / next / waiting on user.
 
-## Context size
-When your context gets large (around 150k tokens), first make sure both files are fully current, then tell the user:
-`Context is large. Both files are current. Run /clear, then /pickup <folder>.`
+## Context size: advise /clear + /pickup at a clean moment
+You cannot run /clear, /compact or /pickup yourself; only advise. Check after **every** step you mark ✅ (and after a ⛔ STOP the user has answered):
+- **When:** your context is above about **120k tokens** (estimate; you cannot read the exact number), **and** no agent is running, **and** you are not waiting on the user for a decision or a live write. If an agent is still running, wait for its report and check again then.
+- **First:** rewrite status.md in full and make sure decisions.md, live-checks.md and progress.log are current, so nothing lives only in this conversation.
+- **Then** end the turn with exactly one line (absolute folder path, so it can be copied):
+  `Step <n> done, context ~<N>k, files are current. Good moment: /clear, then /pickup <abs folder>`
+- Advise it once per step; if the user continues instead, carry on and advise again after the next ✅ step.
+- Above about 150k, advise it even mid-step at the next point where no agent is running.
+- Never advise /compact or a fork: the handover files are the memory.
 
 ## Side questions
 If the user asks something unrelated (translation, a quick fact), answer only if it takes one line; otherwise suggest a plain new chat. Never suggest forking.

@@ -11,6 +11,9 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 | `/verify <folder>` | Runs the tests and generates `verification.md`: per decision, test results and live checks. Test suites are listed in the topic's `verify.json`; without one it uses decisions and live checks only. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
 
+## What's new in 1.1.1
+- **Clean-moment advice:** after every ✅ step, if context is above ~120k and nothing is running, the coordinator updates the files and advises `/clear` + `/pickup <folder>` in one line (was: only at ~150k). Advice only, no automation.
+
 ## What's new in 1.1.0
 - **Traceability:** every decision has a `Verify:` line; `live-checks.md` (L1, L2, ... with ⚠️ for open); test names carry decision ids (`test_d7_...`); `/verify` generates `verification.md`. A step is ✅ only when every decision it touches has evidence.
 - **Behaviour interview:** the coordinator asks you the edge cases (start, stop, restart, midnight/DST, cloud lag, ...) in one round; behaviour is never "decided by: coordinator".
@@ -37,7 +40,7 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 
 ## When to use what
 - **Keep going in the same session** for anything about the topic: questions, decisions, "status?", new steps.
-- **`/clear` + `/pickup <folder>`** when the coordinator says context is ~150k, or when you switch to another topic in the same project. Nothing is lost: the files are the memory.
+- **`/clear` + `/pickup <folder>`** when the coordinator advises it, or when you switch to another topic in the same project. Nothing is lost: the files are the memory. The coordinator advises it after a finished step when context is above ~120k and nothing is running, in one copyable line. It cannot run /clear itself, so you type the two commands.
 - **A plain new chat** for unrelated side questions (a translation, a quick fact) and for unrelated projects. Don't fork.
 
 ## A typical day
@@ -45,7 +48,8 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 2. The coordinator sends step 4 to the executor and has the scout check yesterday's HA history. Meanwhile you ask questions, and it answers.
 3. The executor reports a DESIGN QUESTION (the hysteresis is too tight). The coordinator gives you options A/B with their impact, you say "take B, +3%", and D8 is added.
 4. ⛔ STOP before the deploy: the coordinator reviews the full diff against decisions.md and shows a summary. You say "deploy". It makes a backup and deploys, and status.md shows the live state.
-5. Evening: "status?". If it says context is large: `/clear`, then `/pickup ...` tomorrow.
+5. After step 5 is ✅ the coordinator says: "Step 5 done, context ~125k, files are current. Good moment: /clear, then /pickup ...". You type both, and continue with a clean context.
+6. Evening: "status?". Tomorrow: `/pickup ...`.
 
 ## Install (plugin)
 This repo is both the plugin `coordinator` and a marketplace `claude-workflow`.
