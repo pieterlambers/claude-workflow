@@ -9,7 +9,12 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 | `/orchestrate <folder>` | Makes this session the coordinator: it reads the two files, sends steps to agents in the background, reviews their reports, decides design with you, handles ⛔ STOPs and does live writes after your yes. |
 | `/pickup <folder>` | Resumes after `/clear` or in a new session: a 5-line summary, then it continues as /orchestrate. |
 | `/verify <folder>` | Runs the tests and generates `verification.md`: per decision, test results and live checks. Test suites are listed in the topic's `verify.json`; without one it uses decisions and live checks only. |
+| `/review-workflow <folder>` | Reviews how the work went (not the product): reads `retro.md`, `progress.log`, git history and, where needed, saved transcripts, across `/clear`s; proposes plugin edits and applies them after your yes. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
+
+## What's new in 1.2.0
+- **`retro.md`** per topic: the coordinator logs process events as they happen (your corrections, skipped rules, reports sent back, wrong assumptions, friction, what worked), so they survive `/clear`. It is brought up to date before every `/clear` advice.
+- **`/review-workflow <folder>`**: retro of a working session across `/clear`s, with concrete plugin edits; marks the review in retro.md so the next one starts there.
 
 ## What's new in 1.1.2
 - **Pickup tidies a stale status.md** (too long, two "Next:", answered open questions, outdated Live state) before the 5-line summary; the summary has no sub-bullets.

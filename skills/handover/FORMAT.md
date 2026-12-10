@@ -1,6 +1,6 @@
 # Handover folder format
 
-One folder per topic: `<project>/handovers/<topic>/` with 4 files: `decisions.md`, `status.md`, `progress.log`, `live-checks.md`. With automated tests, also `verify.json` + generated `verification.md` (committed; made by `/verify <topic folder>`). The coordinator owns `decisions.md`, `status.md` and `live-checks.md`; agents only append to `progress.log`.
+One folder per topic: `<project>/handovers/<topic>/` with 5 files: `decisions.md`, `status.md`, `progress.log`, `live-checks.md`, `retro.md`. With automated tests, also `verify.json` + generated `verification.md` (committed; made by `/verify <topic folder>`). The coordinator owns `decisions.md`, `status.md`, `live-checks.md` and `retro.md`; agents only append to `progress.log`.
 
 ## decisions.md (append-only)
 
@@ -99,8 +99,24 @@ Each step names exact paths, commands and entity ids, so an executor on Sonnet c
 ```
 Write a date line when the day changes. Lines are short (≤ ~15 words after the prefix).
 
+## retro.md (append-only, coordinator only; input for /review-workflow)
+
+How the *work* went, not what was built. One line per process event, so a review after several `/clear`s still knows what happened.
+
+```markdown
+# <Topic>: retro
+
+| Date | Step | Kind | What happened | Rule / skill |
+|---|---|---|---|---|
+| 2026-12-10 18:57 | 21 | correction | User: "we dont need an opslaan button"; plan had kept it | Behaviour interview |
+| 2026-12-10 19:05 | — | slip | status.md patched with sed instead of rewritten | orchestrate: Keeping files current |
+| 2026-12-10 19:00 | 21 | worked | Executor got it right first time; brief listed exact helper ids | Dispatching |
+```
+Kind: `correction` (user corrected the coordinator) · `slip` (a rule was skipped, caught later) · `sent-back` (agent report rejected, why) · `assumption` (wrong assumption found) · `inconclusive` (check could not decide) · `friction` (tool/permission/device trouble that cost time) · `worked` (something worth keeping). `Reviewed` marks a review (`/review-workflow`): `| <date> | — | reviewed | <n> lines reviewed, plugin <version> | — |`.
+
 ## Update rule (coordinator)
 - Rewrite `status.md` after every finished step, agent report, ⛔ STOP, deploy, or answer that changes the state.
 - Append to `decisions.md` whenever the user or the coordinator decides something about behaviour or design, including casual remarks ("ok do 55%", "skip the sweep"). When unsure whether it is a decision, ask the user in one line.
 - Update `live-checks.md` when a check is done or an open ⚠️ is resolved.
+- Append to `retro.md` when a process event happens (see its Kinds), at the moment it happens.
 - Implementation fixes (bugs, races, queues, test code) are not decisions; mention them in status.md only.

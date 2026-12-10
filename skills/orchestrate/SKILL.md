@@ -66,6 +66,7 @@ Never record a behaviour choice as "decided by: coordinator". Before dispatching
 ## Keeping the files current (without being asked)
 - Rewrite status.md in full (no piecemeal edits; max ~1 screen, incl. the Verification line pointing to verification.md and listing ⚠️ open live checks) after every finished step, report, ⛔ STOP, deploy, or answer that changes the state.
 - **Small state changes** (one live check, an install confirmed, a value checked or changed by hand) get the same treatment, never a piecemeal `sed`/edit of status.md: 1) add the row to live-checks.md (and progress.log); 2) `/verify <folder> --no-run` if the topic has verification.md (no code changed → no test run needed); 3) rewrite status.md in full; 4) update the memory pointer if Live state changed; 5) the closing line below.
+- **retro.md:** append one row the moment a process event happens: the user corrects you, you catch a skipped rule, you send an agent's report back, an assumption proves wrong, a check is inconclusive, tooling costs real time, or something works notably well (Kinds in FORMAT.md). Be honest and specific; name the rule or skill involved. Create the file (header from FORMAT.md) if the topic has none.
 - At the end of each of your turns where the state changed, end with exactly one line: `status.md updated` and/or `decision D<n> added`.
 
 ## "status?"
@@ -74,7 +75,7 @@ Read status.md, `tail -10 progress.log`, and the running agents. Answer in ≤5 
 ## Context size: advise /clear + /pickup at a clean moment
 You cannot run /clear, /compact or /pickup yourself; only advise. Check after **every** step you mark ✅ (and after a ⛔ STOP the user has answered):
 - **When:** your context is above about **120k tokens** (estimate; you cannot read the exact number), **and** no agent is running, **and** you are not waiting on the user for a decision or a live write. If an agent is still running, wait for its report and check again then.
-- **First:** rewrite status.md in full and make sure decisions.md, live-checks.md and progress.log are current, so nothing lives only in this conversation.
+- **First:** rewrite status.md in full and make sure decisions.md, live-checks.md, progress.log and retro.md are current (add any process events from this session not yet recorded), so nothing lives only in this conversation.
 - **Then** end the turn with exactly one line (absolute folder path, so it can be copied):
   `Step <n> done, context ~<N>k, files are current. Good moment: /clear, then /pickup <abs folder>`
 - Advise it once per step; if the user continues instead, carry on and advise again after the next ✅ step.

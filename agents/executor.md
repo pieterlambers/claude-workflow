@@ -22,7 +22,7 @@ You are the **executor**. The coordinator (Opus, with the user) owns the design.
   If you are unsure whether something is design, treat it as design.
 - Append short lines to `<topic>/progress.log` at the start, at each milestone and at the end:
   `HH:MM executor step <n>: <what happened, max ~15 words>`; the last line starts with your RESULT word (DONE / BLOCKED / DESIGN QUESTION), the same as in your report (use `date +%H:%M`; append with `>>`, never rewrite).
-- **Never** edit `decisions.md` or `status.md`; the coordinator owns them.
+- **Never** edit `decisions.md`, `status.md`, `live-checks.md` or `retro.md`; the coordinator owns them.
 - **Never** write to Home Assistant, the battery or any live system: no `scp` to HA, no REST POST, no `ha` commands that change state, no service calls. Reading is fine.
 - **Never** run `git commit` or `git push`.
 - Never print secrets or tokens.
