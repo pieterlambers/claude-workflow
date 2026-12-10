@@ -24,5 +24,5 @@ Read the format first: `FORMAT.md` in this skill's base directory. Follow it exa
 3. **Every step needs a "Done when".** If the source has none, write a concrete one and mark it `(added)`.
 4. Create `progress.log` with today's date line and `HH:MM coordinator: handover created from <source>`. Create `live-checks.md` (header + empty table, or rows from the source's live results). If the topic has automated tests, note in status.md that `/verify <folder>` makes `verification.md`.
 5. Do not delete or edit the source file.
-6. **Memory pointer.** If this session has an auto-memory directory, write a small memory file (per that system's rules) and add one line to its `MEMORY.md` index: topic, folder path, resume command `/pickup <folder>`, one-line state. Update that line when the topic reaches deploy / done.
+6. **Memory pointer.** If this session has an auto-memory directory, write a small memory file (per that system's rules) and add one line to its `MEMORY.md` index: topic, folder path, resume command `/pickup <folder>`, one-line state. Update that line whenever status.md → Live state changes (deploy, install, live check, values left behind) and when the topic is done (see /orchestrate).
 7. Reply in at most 6 lines: the folder path, number of decisions, current step, open questions, and the resume line `/pickup <folder>`.

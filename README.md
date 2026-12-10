@@ -11,6 +11,11 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 | `/verify <folder>` | Runs the tests and generates `verification.md`: per decision, test results and live checks. Test suites are listed in the topic's `verify.json`; without one it uses decisions and live checks only. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
 
+## What's new in 1.1.2
+- **Pickup tidies a stale status.md** (too long, two "Next:", answered open questions, outdated Live state) before the 5-line summary; the summary has no sub-bullets.
+- **Small state changes** (one live check, an install) follow a fixed checklist: live-checks row → `/verify --no-run` → status.md rewritten in full → memory pointer → closing line.
+- **Memory pointer** is updated on every Live state change, not only at deploy / done.
+
 ## What's new in 1.1.1
 - **Clean-moment advice:** after every ✅ step, if context is above ~120k and nothing is running, the coordinator updates the files and advises `/clear` + `/pickup <folder>` in one line (was: only at ~150k). Advice only, no automation.
 

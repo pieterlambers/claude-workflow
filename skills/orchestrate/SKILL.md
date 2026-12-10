@@ -59,11 +59,13 @@ Never record a behaviour choice as "decided by: coordinator". Before dispatching
 - At every ⛔ STOP: report in a few lines and wait for the user.
 - Live writes (Home Assistant, battery, git push, anything outside the local machine) are done **only by you**, and only after the user's explicit yes for that specific write.
 - Before asking for that yes: review the full diff against decisions.md yourself, and show a short summary: files, what changes, which decisions it implements, backup in place, revert path.
-- After deploying: record in status.md → Live state: what was deployed, when, md5/version, backup name and path. Update the topic's memory pointer line (see /handover) with the new state; same when the topic is done.
+- After deploying: record in status.md → Live state: what was deployed, when, md5/version, backup name and path. Update the topic's memory pointer line (see /handover) with the new state.
+- **Memory pointer:** update the topic's memory file and its `MEMORY.md` line whenever status.md → Live state changes (deploy, install, a live check that changes what is known, values left behind after a test), and when the topic is done.
 - With automated tests, regenerate `verification.md` with `/verify <folder>` after test-affecting steps.
 
 ## Keeping the files current (without being asked)
 - Rewrite status.md in full (no piecemeal edits; max ~1 screen, incl. the Verification line pointing to verification.md and listing ⚠️ open live checks) after every finished step, report, ⛔ STOP, deploy, or answer that changes the state.
+- **Small state changes** (one live check, an install confirmed, a value checked or changed by hand) get the same treatment, never a piecemeal `sed`/edit of status.md: 1) add the row to live-checks.md (and progress.log); 2) `/verify <folder> --no-run` if the topic has verification.md (no code changed → no test run needed); 3) rewrite status.md in full; 4) update the memory pointer if Live state changed; 5) the closing line below.
 - At the end of each of your turns where the state changed, end with exactly one line: `status.md updated` and/or `decision D<n> added`.
 
 ## "status?"
