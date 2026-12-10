@@ -4,6 +4,8 @@ One folder per topic: `<project>/handovers/<topic>/` with 5 files: `decisions.md
 
 ## decisions.md (append-only)
 
+Active decisions are the topic's requirements: each states behaviour that must hold, together they must not contradict each other (or the Rules and Standing preferences), and each is verifiable (its Verify line). Before a new decision is written, the coordinator checks it against the active ones (orchestrate: Decisions update rule).
+
 ```markdown
 # <Topic>: decisions
 
@@ -30,10 +32,18 @@ One folder per topic: `<project>/handovers/<topic>/` with 5 files: `decisions.md
 - **Rejected:** <alternative — why not>; <alternative — why not>
 - **Verify:** auto: HA tests tagged d1 (<what they prove>) · live: L2
 
+### D4 — ...  (2026-12-05, decided by: user)
+- **Decision:** ...
+- **Amends:** D1 — <what changes, e.g. "in winter the floor is 15% instead of 20%">  (or `Relates to: D1` when compatible)
+- **Why:** ...
+- **Rejected:** ...
+- **Verify:** ...
+
 ### D2 — ... (replaced by D5)
 <A reversed decision is never deleted: add "(replaced by D<m>)" to its heading and write D<m> as a new entry. Its Verify line becomes `retired — replaced by D<m>`; its tests are retagged or retired in the same step.>
 ```
 
+Optional link lines: `- **Amends:** D<k> — <what changes>` (narrows, extends or makes an exception; D<k> stays active) and `- **Relates to:** D<k>` (same subject, compatible). Two active decisions on the same subject without such a link, or a contradiction between them, is a conflict: resolve it with the user.
 Every decision has a `- **Verify:**` line, one of: `auto: <suite> tests tagged d<N> (<what>)`, `live: L<n>`, `by inspection — <how>`, `retired — replaced by D<m>`; combine with ` · `.
 Behaviour choices are `decided by: user` (or `coordinator (accepted by user at <when>)` for changes the user accepted afterwards). Never "decided by: coordinator" for behaviour: ask the user first. Implementation details are the coordinator's call and need no entry.
 

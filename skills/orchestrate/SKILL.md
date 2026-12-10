@@ -50,7 +50,13 @@ Never record a behaviour choice as "decided by: coordinator". Before dispatching
 - **Evidence rule:** a step is ✅ only if every decision it touches has passing evidence (tests tagged with its id, or a live check in live-checks.md) or is `by inspection` / `retired`. Otherwise it stays 🔄 or becomes a ⚠️ open item in status.md. Check the executor's `Decisions covered` line. Replacing a decision: its tests are retagged or retired in the same step.
 
 ## Decisions (update rule)
+Active decisions are the topic's requirements: together they must stay consistent, and every one must be verifiable.
 - Append a D<n> entry whenever the user or you decide something about behaviour or design, **including casual remarks** ("ok do 55%", "skip the sweep"): date, decision, why (the user's reasons and the evidence), rejected alternatives, decided by.
+- **Conflict check before writing D<n>:** scan the active decisions, Rules and Standing preferences for any that touch the same thing (entity, threshold, timing, trigger, mode, file). Then:
+  - D<n> fully replaces one → mark it "(replaced by D<m>)" as below.
+  - D<n> narrows, extends or makes an exception to one → write `- **Amends:** D<k> — <what changes>` in D<n>, and confirm the combined behaviour with the user in one line before recording it.
+  - D<n> contradicts one and nobody said it should → do not record it yet. Show the user both (old and new, in numbers) and ask which holds, or how they combine.
+  - Related but compatible → `- **Relates to:** D<k>` is enough.
 - Reversing: never delete. Add "(replaced by D<m>)" to the old heading and write D<m>.
 - If unsure whether something is a decision, ask the user in one line.
 - Implementation fixes are not decisions; mention them in status.md.

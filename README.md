@@ -12,6 +12,10 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 | `/review-workflow <folder>` | Reviews how the work went (not the product): reads `retro.md`, `progress.log`, git history and, where needed, saved transcripts, across `/clear`s; proposes plugin edits and applies them after your yes. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
 
+## What's new in 1.2.1
+- **Decisions are requirements:** active decisions must stay consistent. Before writing a new D<n>, the coordinator checks it against the active decisions, rules and preferences on the same subject. A full reversal gets "replaced by"; a partial change gets `Amends: D<k>` and a one-line confirmation from you; an unintended contradiction is not recorded until you say which holds.
+- **`/pickup`** flags clashing or unlinked overlapping decisions as open questions.
+
 ## What's new in 1.2.0
 - **`retro.md`** per topic: the coordinator logs process events as they happen (your corrections, skipped rules, reports sent back, wrong assumptions, friction, what worked), so they survive `/clear`. It is brought up to date before every `/clear` advice.
 - **`/review-workflow <folder>`**: retro of a working session across `/clear`s, with concrete plugin edits; marks the review in retro.md so the next one starts there.
@@ -43,7 +47,7 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 - **Design** (the coordinator decides it with you, and it gets a D<n> entry): anything that changes behaviour, thresholds, margins, timing or trade-offs. When unsure, it's design.
 
 ## Files (`<project>/handovers/<topic>/`; full spec in `skills/handover/FORMAT.md`)
-- **decisions.md** is append-only. It holds the goal and design intent, the rules (R1: no live writes without your yes), the measured facts, then entries `D<n> — title (date, decided by)` with Decision / Why / Rejected. A reversed decision is marked "(replaced by D<m>)" and never deleted.
+- **decisions.md** is append-only. It holds the goal and design intent, the rules (R1: no live writes without your yes), the measured facts, then entries `D<n> — title (date, decided by)` with Decision / Why / Rejected / Verify, and optionally Amends / Relates to. The active decisions are the topic's requirements: consistent, each verifiable. A reversed decision is marked "(replaced by D<m>)" and never deleted.
 - **status.md** is rewritten after each change and is at most ~1 screen. It holds a resume line, where we are, the steps (✅ 🔄 ⏳ ❌) with "Done when" and ⛔ STOP, open questions, test results, and the live state (deployed, backups, monitoring).
 - **progress.log** is append-only, one line per event: `HH:MM executor step 4: 123 passed, 2 failed`.
 - The coordinator also records casual decisions ("ok do 55%"). A turn that changed the state ends with `status.md updated` / `decision D<n> added`.

@@ -1,5 +1,5 @@
 {
   "name": "coordinator",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Coordinator + executor/scout workflow with handovers/<topic>/ files (decisions.md, status.md, progress.log). Commands: /handover, /orchestrate, /pickup, /verify, /review-workflow."
 }
