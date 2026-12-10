@@ -58,6 +58,7 @@ Active decisions are the topic's requirements: together they must stay consisten
   - D<n> contradicts one and nobody said it should → do not record it yet. Show the user both (old and new, in numbers) and ask which holds, or how they combine.
   - Related but compatible → `- **Relates to:** D<k>` is enough.
 - Reversing: never delete. Add "(replaced by D<m>)" to the old heading and write D<m>.
+- **Impact list before changing code for a replaced or amended decision:** dispatch the scout for an impact list of D<k> (tagged `@D<k>` code and `d<k>` tests, plus untagged older code found by the decision's subject; scout.md). Show the user the count and the main locations with the proposed change, and paste the list into the executor's brief. The step is ✅ only when every listed location is handled and no `@D<k>` tag of a retired decision remains (`/verify` warns about it).
 - If unsure whether something is a decision, ask the user in one line.
 - Implementation fixes are not decisions; mention them in status.md.
 

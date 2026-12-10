@@ -12,6 +12,11 @@ One long session on **Opus** is the coordinator. It owns the design with you. Ch
 | `/review-workflow <folder>` | Reviews how the work went (not the product): reads `retro.md`, `progress.log`, git history and, where needed, saved transcripts, across `/clear`s; proposes plugin edits and applies them after your yes. |
 | `status?` | Ask this to the coordinator at any time. Answer: done / running / next / waiting on you. |
 
+## What's new in 1.3.0
+- **Code traceability:** code carries `@D<n>` tags (in a comment, or in `description:` for HA automations edited in the UI) where a decision's behaviour or numbers live. The executor tags code it writes or touches; older untagged code is tagged when it is next changed (no backfill).
+- **Impact list:** before code changes for a replaced or amended decision, the scout lists every location: tagged code, `d<n>` tests, and untagged older code found by the decision's subject. You see it before the work starts; the step is ✅ only when no tag of the retired decision remains.
+- **`/verify`** shows a Code column when verify.json has `code` globs, and warns about tags of retired or unknown decisions.
+
 ## What's new in 1.2.1
 - **Decisions are requirements:** active decisions must stay consistent. Before writing a new D<n>, the coordinator checks it against the active decisions, rules and preferences on the same subject. A full reversal gets "replaced by"; a partial change gets `Amends: D<k>` and a one-line confirmation from you; an unintended contradiction is not recorded until you say which holds.
 - **`/pickup`** flags clashing or unlinked overlapping decisions as open questions.

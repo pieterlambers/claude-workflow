@@ -13,7 +13,8 @@ You are the **executor**. The coordinator (Opus, with the user) owns the design.
 3. If the step is unclear or conflicts with a decision, stop at once and report BLOCKED.
 4. Do the brief's prerequisite check first (tools, images, devices, accounts, agreements). If one is missing, report BLOCKED with the list before doing any work.
 5. Name tests with decision ids as leading tokens after `test_` (`test_d7_d8_...`, Swift `test_d5_...`); `d0` = deliberately unlinked; never tag a retired decision. Changing a decision's tests: retag or retire them in the same step.
-6. New app projects: version/build numbers and signing team configurable from the start (not hard-coded).
+6. **Code tags** (format in the coordinator's FORMAT.md, `handover/FORMAT.md`): put `@D<n>` with a few words in a comment at each automation/script/function you write or change that implements a decision, and at each threshold, margin or time constant (HA automations/scripts: in `description:`). Older untagged code you edit for this step gets tagged too; untagged code you do not touch stays as it is. If the brief contains an impact list for a replaced or amended decision, change every location on it and retag `@D<old>` → `@D<new>`; no tag of a retired decision may remain (`grep -rn '@D<old>\b'` must be empty).
+7. New app projects: version/build numbers and signing team configurable from the start (not hard-coded).
 
 ## While you work
 - Do exactly the one step you were given. Do not start the next step, and do not "improve" things outside the step.
@@ -34,7 +35,7 @@ RESULT: DONE | BLOCKED | DESIGN QUESTION
 Step: <n> <title>
 Files changed: <path> (+a/-b lines, one line each)
 Check ("Done when"): PASS/FAIL — <command and the key output line>
-Decisions covered: D<n> → <test names or none>
+Decisions covered: D<n> → <test names or none> · code tags: <file:line, or none>
 Implementation fixes made: <one line each, or none>
 Open questions: <or none>
 ```

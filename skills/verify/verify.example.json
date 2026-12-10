@@ -5,4 +5,5 @@
     { "name": "iOS", "run": "rm -rf build/verify.xcresult && xcodebuild test -project WakeWarm.xcodeproj -scheme WakeWarm -destination \"platform=iOS Simulator,id=${SIM_ID}\" -derivedDataPath build -resultBundlePath build/verify.xcresult", "cwd": "ios/WakeWarm",
       "env": { "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer" },
       "results": { "type": "xcresult", "path": "ios/WakeWarm/build/verify.xcresult" } } ],
+  "code": ["ha/packages/**/*.yaml", "ha/automations.yaml", "ios/WakeWarm/**/*.swift"],
   "meta": { "Home Assistant version": { "json": "ha/ha-autotest.json", "key": "ha_version" } } }

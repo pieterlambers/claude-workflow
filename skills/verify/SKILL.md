@@ -27,6 +27,8 @@ Show it to the user. Read the Warnings section of verification.md when warnings 
 - ✅: at least one passing test or live check, nothing failing or open.
 - ❗ no evidence: no tests, no live checks, no inspection.
 
+Code links to decisions by `@D<n>` tags (FORMAT.md). With `code` globs in verify.json (relative to project_root, `**` allowed), verification.md gets a Code column (file:line per decision), a count of active decisions without a tag (older code is tagged when touched, so this is information, not a warning), and warnings for tags of retired or unknown decisions. Without `code`, no code is scanned.
+
 Tests link to decisions by name: `d<N>` tokens right after `test_` (`test_d2_d3_...`, case-insensitive). `d0` = deliberately unlinked.
 
 ## Files

@@ -47,9 +47,11 @@ Optional link lines: `- **Amends:** D<k> — <what changes>` (narrows, extends o
 Every decision has a `- **Verify:**` line, one of: `auto: <suite> tests tagged d<N> (<what>)`, `live: L<n>`, `by inspection — <how>`, `retired — replaced by D<m>`; combine with ` · `.
 Behaviour choices are `decided by: user` (or `coordinator (accepted by user at <when>)` for changes the user accepted afterwards). Never "decided by: coordinator" for behaviour: ask the user first. Implementation details are the coordinator's call and need no entry.
 
-## Test names and live-checks.md
+## Code tags, test names and live-checks.md
 
-Decision ids are leading tokens after `test_`: `test_d7_d8_s8_late_save_...` (Python), `test_d5_nextRing...` (Swift). `d0` = deliberately unlinked. Never tag a retired decision.
+**Code tags** link code to decisions: `@D<n>` in a comment where the behaviour or number lives, with a few words: `# @D7 release at day_min+3`, `// @D5 @D8 next ring time`. In HA automations or scripts that may be edited in the UI (which strips comments), put the tag in the `description:` field. Tag each automation/script/function that implements a decision and each threshold, margin or time constant; leave plumbing untagged. Code is tagged when it is written or touched (no backfill), so older code may have no tags. Never leave a tag of a retired decision. `/verify` lists tag locations per decision when verify.json has `code` globs.
+
+Decision ids in tests are leading tokens after `test_`: `test_d7_d8_s8_late_save_...` (Python), `test_d5_nextRing...` (Swift). `d0` = deliberately unlinked. Never tag a retired decision.
 
 `live-checks.md` (coordinator-owned), one row per live or manual check. ⚠️ = open / inconclusive: it stays until resolved.
 

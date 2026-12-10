@@ -202,6 +202,30 @@ def parse_xcresult(path, sname, rel, env=None):
 
 PARSERS = {"ha-autotest": parse_ha_autotest, "pytest": parse_pytest, "junit": parse_junit}
 
+TAG = re.compile(r"(?<![\w@])@D(\d+)\b")
+
+
+def scan_code(root, patterns, rel):
+    """Return {decision id: [path:line, ...]} for @D<n> tags in files matching the globs."""
+    import glob
+    tags, seen = {}, set()
+    for pat in patterns:
+        files = sorted(glob.glob(os.path.join(root, expand(pat)), recursive=True))
+        if not files:
+            warnings.append(f"code glob matches no files: {pat}")
+        for path in files:
+            if path in seen or not os.path.isfile(path):
+                continue
+            seen.add(path)
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    for i, line in enumerate(f, 1):
+                        for m in TAG.finditer(line):
+                            tags.setdefault(int(m.group(1)), []).append(f"{rel(path)}:{i}")
+            except OSError:
+                warnings.append(f"cannot read code file: {rel(path)}")
+    return tags, len(seen)
+
 
 def git_info(root):
     try:
@@ -305,6 +329,13 @@ def main():
                     by_dec[i].append((sname, sn, st))
                 else:
                     by_dec[i].append((sname, sn, st))
+    code_globs = cfg.get("code") or []
+    code_tags, code_files = scan_code(root, code_globs, rel) if code_globs else ({}, 0)
+    for i, locs in sorted(code_tags.items()):
+        if i not in decs:
+            warnings.append(f"code tag @D{i} names unknown decision: {', '.join(locs)}")
+        elif decs[i]["replaced"]:
+            warnings.append(f"code tag of retired decision @D{i} (replaced by D{decs[i]['replaced']}): {', '.join(locs)}")
     live_by = {n: [] for n in decs}
     for r in live:
         for i in r["decs"]:
@@ -314,7 +345,7 @@ def main():
                 warnings.append(f"live check {r['id']} names unknown decision D{i}")
 
     counts = {"✅": 0, "❌": 0, "⚠️ open": 0, "inspection": 0, "retired": 0, "❗ no evidence": 0}
-    rows = []
+    rows, untagged = [], []
     for n in sorted(decs):
         d = decs[n]
         tests, lv = by_dec[n], live_by[n]
@@ -357,7 +388,13 @@ def main():
                     ("**" + t[1] + " (FAIL)**") if t[2] in ("failed", "error") else t[1] for t in ts))
         auto = "<br>".join(names) or "-"
         livecell = " ".join(f"{r['id']}{r['result']}" for r in lv) or "-"
-        rows.append(f"| D{n} {d['title']} | {status} | {auto} | {livecell} | {verify.replace('|', '/')} |")
+        row = f"| D{n} {d['title']} | {status} | {auto} | {livecell} | "
+        if code_globs:
+            locs = code_tags.get(n, [])
+            row += (", ".join(locs[:4]) + (f" +{len(locs) - 4}" if len(locs) > 4 else "") if locs else "-") + " | "
+            if not locs and not retired:
+                untagged.append(f"D{n}")
+        rows.append(row + f"{verify.replace('|', '/')} |")
 
     title = "Topic"
     try:
@@ -377,8 +414,16 @@ def main():
         f_ = sum(1 for s in res.values() if s in ("failed", "error"))
         extra = f", run exit {rc}" if rc is not None else ""
         out.append(f"- {sname} tests: {t} total, {p} passed, {f_} failed (source: {src or 'none'}{extra})")
+    if code_globs:
+        out.append(f"- Code tags: {sum(len(v) for v in code_tags.values())} @D tags in {code_files} files"
+                   + (f"; active decisions without a tag (older code is tagged when touched): {', '.join(untagged)}"
+                      if untagged else ""))
     out += [f"- Note: {x}" for x in notes]
-    out += ["\n## Decisions\n", "| Decision | Status | Automated (passed/total) | Live | Verify line |", "|---|---|---|---|---|"]
+    if code_globs:
+        out += ["\n## Decisions\n", "| Decision | Status | Automated (passed/total) | Live | Code | Verify line |",
+                "|---|---|---|---|---|---|"]
+    else:
+        out += ["\n## Decisions\n", "| Decision | Status | Automated (passed/total) | Live | Verify line |", "|---|---|---|---|---|"]
     out += rows
     out.append("\n## Warnings\n")
     out += [f"- {w}" for w in warnings] or ["- none"]

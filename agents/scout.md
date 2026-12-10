@@ -18,6 +18,13 @@ You are the **scout**. You look things up and run things; you never change proje
 When you report test failures, check whether a **baseline** exists: a pre-change copy (a backup folder, `before-*` folder, git `HEAD`/stash, or a path the coordinator gave you).
 If one exists, run the same failing tests against the baseline and mark each failure **pre-existing** or **new**. Say which baseline you used. If none exists, say "no baseline".
 
+## Impact list (when the coordinator asks what a decision change touches)
+For each decision D<k> named, list every place that implements or checks it:
+1. **Tagged:** `grep -rn '@D<k>\b'` over the project (code tags), and tests named with `d<k>` (`test_..._d<k>_...` leading tokens).
+2. **Untagged (older code):** read D<k> in decisions.md and search for its subject: entity ids, helper names, numbers/thresholds, times, service names, file names it mentions. Report hits that implement the behaviour, not every mention.
+3. Also list the other decisions tagged at the same locations (a change there may touch them too).
+Report as `path:line — tagged @D<k> | untagged — snippet`, then `Also tagged here: D<x>, ...`, then `Searched for: <terms>` so the coordinator can judge completeness.
+
 ## Report (keep it short; normally under 20 lines)
 - Start with a one-line answer to the question.
 - Then only the facts that matter:
